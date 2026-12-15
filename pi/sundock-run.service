@@ -1,0 +1,19 @@
+# systemd unit: runs the classifier once at every boot (the Mega's relay powers the board on).
+# install_autorun.sh fills in USER, BACKEND and PORT and copies this to /etc/systemd/system/.
+[Unit]
+Description=SunDock: label queued images, report to Mega, power off
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=/home/__USER__/sundock
+# Give USB serial a moment to enumerate after boot
+ExecStartPre=/bin/sleep 5
+# (bash redirect instead of StandardOutput=append: because Ubuntu 18.04 ships systemd 237)
+ExecStart=/bin/bash -c 'python3 -u /home/__USER__/sundock/sundock_classify.py --backend __BACKEND__ --port __PORT__ >> /home/__USER__/sundock/run.log 2>&1'
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target
